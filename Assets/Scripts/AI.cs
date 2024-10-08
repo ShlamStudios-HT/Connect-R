@@ -8,7 +8,6 @@ using Unity.VisualScripting;
 using UnityEngine.UIElements;
 using System.Data;
 using System.ComponentModel.Design.Serialization;
-using UnityEngine.Rendering;
 
 
 public class AI : MonoBehaviour
@@ -81,7 +80,7 @@ public class AI : MonoBehaviour
 
     static float miniMax(int depth, bool isMax, Node board, float alpha, float beta)
     {
-        if (board.winMove(board.playerID))
+        if (board.score<(-10000000))
         {
             return board.score;
         }
@@ -103,14 +102,12 @@ public class AI : MonoBehaviour
             for (int i = 0; i < Instance.m; i++)
             {
                 Node newNode = new Node(i, board.boardCopy, true);
-                float eval = int.MinValue + 1;
                 if(board.validMove)
                 {
-                    eval = miniMax(depth + 1, false, newNode, alpha, beta);
-                   
+                    float eval = miniMax(depth + 1, false, newNode, alpha, beta);
+                    maxEval = Mathf.Max(maxEval, eval);
+                    alpha = Mathf.Max(alpha,eval);
                 }
-                maxEval = Mathf.Max(maxEval, eval);
-                alpha = Mathf.Max(alpha, eval);
                 //prune branch
                 if (beta <= alpha)
                 {
@@ -125,15 +122,14 @@ public class AI : MonoBehaviour
             for (int i = 0; i < Instance.m; i++)
             {
                 Node newNode = new Node(i, board.boardCopy, false);
-                float eval = int.MaxValue - 1;
                 if (board.validMove)
                 {
-                    eval = miniMax(depth + 1, true, newNode, alpha, beta);  
+                    float eval = miniMax(depth + 1, true, newNode, alpha, beta);
+                    minEval = Mathf.Min(minEval, eval);
+                    beta = Mathf.Min(beta, eval);
+                    //prune branch   
                     
                 }
-                minEval = Mathf.Min(minEval, eval);
-                beta = Mathf.Min(beta, eval);
-                //prune branch  
                 if (beta <= alpha)
                 {
                     break;
@@ -179,7 +175,7 @@ public class Node
         }
         else
         {
-            score = -100000000;
+            score = 0;
         }
         
     }
@@ -330,7 +326,7 @@ public class Node
                     {
                         rowPoints++;
                         totalPoints -= (rowPoints * h);
-                        if (rowPoints >= Instance.r - 1)
+                        if (rowPoints == Instance.r - 1)
                         {
                             totalLosePotential++;
                         }
@@ -343,7 +339,7 @@ public class Node
                     {
                         colPoints++;
                         totalPoints -= (colPoints * h);
-                        if (colPoints >= Instance.r - 1)
+                        if (colPoints == Instance.r - 1)
                         {
                             totalLosePotential++;
                         }
@@ -356,7 +352,7 @@ public class Node
                     {
                         diaUpPoints++;
                         totalPoints -= (diaUpPoints * h);
-                        if (diaUpPoints >= Instance.r - 1)
+                        if (diaUpPoints == Instance.r - 1)
                         {
                             totalLosePotential++;
                         }
@@ -369,7 +365,7 @@ public class Node
                     {
                         diaDownPoints++;
                         totalPoints -= (diaDownPoints * h);
-                        if (diaDownPoints >= Instance.r - 1)
+                        if (diaDownPoints == Instance.r - 1)
                         {
                             totalLosePotential++;
                         }
@@ -393,15 +389,14 @@ public class Node
             totalPoints = totalPoints / totalLosePotential;
         }
 
-        if (winMove(playerID))
-        {
-            return (-100000000000);
-        }
         if (winMove(aiID))
         {
             return totalPoints*100000000000;
         }
-        
+        if (winMove(playerID))
+        {
+            return (-100000000000)*totalPoints;
+        }
         return totalPoints;
     }
 
