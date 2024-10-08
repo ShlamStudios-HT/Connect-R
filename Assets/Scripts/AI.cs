@@ -80,7 +80,7 @@ public class AI : MonoBehaviour
 
     static float miniMax(int depth, bool isMax, Node board, float alpha, float beta)
     {
-        if (board.score<(-10000000))
+        if (board.winMove(board.playerID))
         {
             return board.score;
         }
@@ -175,7 +175,7 @@ public class Node
         }
         else
         {
-            score = 0;
+            score = -1000000;
         }
         
     }
@@ -213,6 +213,14 @@ public class Node
     //heuristics, this function scores the move based on how many spaces can make connect r
     public float checkWinCon(int[,] board)
     {
+        if (winMove(playerID))
+        {
+            return (-100000000000);
+        }
+        if (winMove(aiID))
+        {
+            return 100000000000;
+        }
         
         //the potential score keeps track of how many r-1 in a row there is. This means that there is a higher potential of winning if they have more of these, so the board will be higher scored
         int totalWinPotential = 0;
@@ -223,6 +231,11 @@ public class Node
         int colPoints = 0;
         int diaUpPoints = 0;
         int diaDownPoints = 0;
+        if (colInput == 0)
+        {
+            totalWinPotential = -1;
+            totalLosePotential = 1;
+        }
         for (int i = 0; i<Instance.m; i++)
         {
             for (int j = Instance.n - 1; j > 0; j--)
@@ -266,9 +279,13 @@ public class Node
                     {
                         rowPoints++;
                         totalPoints += (rowPoints * p);
-                        if (rowPoints == Instance.r-1)
+                        if (rowPoints == Instance.r-2)
                         {
                             totalWinPotential++;
+                        }
+                        if (rowPoints == Instance.r - 1)
+                        {
+                            totalWinPotential += 2;
                         }
                     }
                     else
@@ -279,9 +296,13 @@ public class Node
                     {
                         colPoints++;
                         totalPoints += (colPoints * p);
-                        if (colPoints == Instance.r - 1)
+                        if (colPoints == Instance.r - 2)
                         {
                             totalWinPotential++;
+                        }
+                        if (colPoints == Instance.r - 1)
+                        {
+                            totalWinPotential += 2;
                         }
                     }
                     else
@@ -292,9 +313,13 @@ public class Node
                     {
                         diaUpPoints++;
                         totalPoints += (diaUpPoints * p);
-                        if (diaUpPoints == Instance.r - 1)
+                        if (diaUpPoints == Instance.r - 2)
                         {
                             totalWinPotential++;
+                        }
+                        if (diaUpPoints == Instance.r - 1)
+                        {
+                            totalWinPotential += 2;
                         }
                     }
                     else
@@ -305,10 +330,15 @@ public class Node
                     {
                         diaDownPoints++;
                         totalPoints += (diaDownPoints * p);
-                        if (diaDownPoints == Instance.r - 1)
+                        if (diaDownPoints == Instance.r - 2)
                         {
                             totalWinPotential++;
                         }
+                        if (diaDownPoints == Instance.r - 1)
+                        {
+                            totalWinPotential += 2;
+                        }
+
                     }
                     else
                     {
@@ -328,7 +358,15 @@ public class Node
                         totalPoints -= (rowPoints * h);
                         if (rowPoints == Instance.r - 1)
                         {
-                            totalLosePotential++;
+                            totalLosePotential+=2;
+                        }
+                        if (rowPoints == Instance.r - 2)
+                        {
+                            totalWinPotential++;
+                        }
+                        if(rowPoints == Instance.r)
+                        {
+                            totalLosePotential = -100000;
                         }
                     }
                     else
@@ -341,7 +379,16 @@ public class Node
                         totalPoints -= (colPoints * h);
                         if (colPoints == Instance.r - 1)
                         {
-                            totalLosePotential++;
+                            totalLosePotential+=2;
+
+                        }
+                        if (colPoints == Instance.r - 2)
+                        {
+                            totalWinPotential++;
+                        }
+                        if (colPoints == Instance.r)
+                        {
+                            totalLosePotential = -100000;
                         }
                     }
                     else
@@ -354,7 +401,15 @@ public class Node
                         totalPoints -= (diaUpPoints * h);
                         if (diaUpPoints == Instance.r - 1)
                         {
-                            totalLosePotential++;
+                            totalLosePotential+=2;
+                        }
+                        if(diaUpPoints == Instance.r -2)
+                        {
+                            totalWinPotential++;
+                        }
+                        if (diaUpPoints == Instance.r)
+                        {
+                            totalLosePotential = -100000;
                         }
                     }
                     else
@@ -367,7 +422,15 @@ public class Node
                         totalPoints -= (diaDownPoints * h);
                         if (diaDownPoints == Instance.r - 1)
                         {
-                            totalLosePotential++;
+                            totalLosePotential+=2;
+                        }
+                        if (diaDownPoints == Instance.r - 2)
+                        {
+                            totalWinPotential++;
+                        }
+                        if (diaDownPoints == Instance.r)
+                        {
+                            totalLosePotential = -100000;
                         }
                     }
                     else
@@ -379,7 +442,7 @@ public class Node
             }
 
         }
-
+        //multiplies the points by how many 3 in a rows there are 
         if(totalWinPotential != 0)
         {
             totalPoints = totalWinPotential * totalPoints;
@@ -389,205 +452,146 @@ public class Node
             totalPoints = totalPoints / totalLosePotential;
         }
 
-        if (winMove(aiID))
-        {
-            return totalPoints*100000000000;
-        }
-        if (winMove(playerID))
-        {
-            return (-100000000000)*totalPoints;
-        }
+        
         return totalPoints;
     }
 
-
-    //Really old evaluate that broke but is here as backup
-    //public bool winMove(int player)
-    //{
-    //    int count = 0;
-    //    for (int i = 0; i < Instance.m; i++)
-    //    {
-    //        for (int j = 0; j < Instance.n; j++)
-    //        {
-
-    //            //Keeps track of diagonal scores then compares them
-    //            int DiaUpCount = 0;
-    //            int DiaDownCount = 0;
-
-
-    //            //First if statement checks the diagonals to the right of the coloumn at i 
-    //            for (int k = 0; k < Instance.r; k++)
-    //            {
-    //                int diaUp = j + k;
-    //                int diaDown = j - k;
-
-    //                int columnDia = i + k;
-
-    //                //something is wrong with this if state
-    //                if (diaUp < Instance.n && columnDia < Instance.m)
-    //                {
-    //                    //Debug.Log("Comparing diagonal up"+ boardState[j, i]+"\t" + boardState[diaUp,columnDia]);
-    //                    //keeps track of diagonal up pieces in a row
-    //                    if (boardCopy[j, i] == boardCopy[diaUp, columnDia])
-    //                    {
-
-    //                        if (boardCopy[j, i] == player)
-    //                        {
-    //                            DiaUpCount++;
-    //                            //Debug.Log("Red scored 1 ");
-    //                        }
-
-    //                    }
-    //                }
-    //                if (diaDown >= 0 && columnDia < Instance.m)
-    //                {
-    //                    //Debug.Log("Comparing diagonal down" + boardState[j, i] + "\t" + boardState[diaDown, columnDia]);
-    //                    //keeps track of diagonal down pieces in a row
-    //                    if (boardCopy[j, i] == boardCopy[diaDown, columnDia])
-    //                    {
-    //                        if (boardCopy[j, i] == player)
-    //                        {
-    //                            DiaDownCount++;
-    //                            //Debug.Log("Red scored 1 ");
-    //                        }
-
-    //                    }
-    //                }
-    //            }
-
-    //            //counters that keep a temporary count of the pieces in a row 
-
-    //            int tempUp = 0;
-    //            int tempRight = 0;
-
-    //            //after checking diagonals, this checks horizontal and vertical pieces
-    //            for (int p = 0; p < Instance.r; p++)
-    //            {
-    //                int piecesToRight = i + p;
-    //                int piecesUp = j + p;
-
-    //                if (piecesToRight < Instance.m)
-    //                {
-    //                    //Debug.Log("Comparing Horizontal " + boardState[j, i] + "\t" + boardState[j, piecesToRight]);
-    //                    if (boardCopy[j, i] == boardCopy[j, piecesToRight])
-    //                    {
-    //                        if (boardCopy[j, i] == player)
-    //                        {
-    //                            tempRight++;
-    //                            //Debug.Log("Red scored 1 on turn "+turnNum);
-    //                        }
-    //                    }
-    //                }
-    //                if (piecesUp < Instance.n)
-    //                {
-    //                    //Debug.Log("Comparing Vertical " + boardState[j, i] + "\t" + boardState[piecesUp,i]);
-    //                    if (boardCopy[j, i] == boardCopy[piecesUp, i])
-    //                    {
-    //                        if (boardCopy[j, i] == player)
-    //                        {
-    //                            tempUp++;
-    //                            //Debug.Log("Red scored 1 on turn "+turnNum);
-    //                        }
-    //                    }
-    //                }
-    //            }
-
-    //            if(tempRight == Instance.r|| tempUp == Instance.r||DiaDownCount == Instance.r ||  DiaUpCount == Instance.r)
-    //            {
-    //                return true;
-    //            }
-    //            //Debug.Log(tempRight + "\t" + tempUp + "\t" + DiaDownCount + "\t" + DiaUpCount);
-    //        }
-    //    }
-    //    return false;
-    //}
-
     public bool winMove(int player)
     {
-        //checks if the player has r in a row, vertical, or diagonally
-        for (int i = 0; i < Instance.n; i++)
+        for(int col = 0; col<Instance.m; col++)
         {
-            for (int j = 0; j <= Instance.m - Instance.r; j++)
+            for(int row = 0; row<Instance.n; row++)
             {
-                if (checkHorizontal(i, j, player) == true)
+                if (boardCopy[row,col] == player && checkForR(row, col, player))
                 {
-                    //Debug.Log("Winner found horizontal "+ player);
-                    return true;
-                }
-
-            }
-        }
-
-        //this function is being weird, check back on it at some point
-        for(int i = 0; i < Instance.m; i++)
-        {
-            for(int j = 0; j <=Instance.n - Instance.r; j++)
-            {
-                if (checkVertical(j, i, player) == true)
-                {
-                    //Debug.Log("Winner found vertical "+ player);
                     return true;
                 }
             }
         }
-
-        for(int i = Instance.r - 1; i< Instance.n; i++)
-        {
-            for(int j = 0; j < Instance.m-Instance.r; j++)
-            {
-                if (checkDiagonalDown(i, j, player) == true)
-                {
-                    //Debug.Log("Winner found diagonal down "+ player);
-                    return true;
-                }
-            }
-        }
-
-        for(int i = 0; i<= Instance.n - Instance.r; i++)
-        {
-            for(int j = 0; j<= Instance.m - Instance.r;j++)
-            {
-                if (checkDiagonalUp(i, j, player) == true)
-                {
-                    //Debug.Log("Winner found diagonal up "+ player);
-                    return true;
-                }
-            }    
-        }
-
-        //Debug.Log("No winner found ");
         return false;
     }
 
-    bool checkHorizontal(int row, int col, int player)
+    public bool checkForR(int row, int col, int player)
     {
-        for(int i = 0; i<Instance.r;i++)
+        if(checkDirection(row,col,player,1,0) == true || checkDirection(row, col, player, 0, 1) == true 
+            || checkDirection(row, col, player, 1, 1) == true || checkDirection(row, col, player, 1, -1) == true)
         {
-            if (boardCopy[row,col+i] != player)
-            {
-                return false;
-            }
+            return true;
         }
-        return true;
+        return false;
     }
 
-    bool checkVertical(int row, int col, int player)
+    public bool checkDirection(int row, int col, int player, int rowDir, int colDir)
     {
-        int same = 0;
-        for (int i = 0; i < Instance.r; i++)
+        int count = 0;
+        for(int i = 0; i<Instance.r; i++)
         {
-            same++;
-           if (boardCopy[row+i, col] != player)
+            //gives the direction, at rowDir = 0 -> horizontal, at colDir = 0 ->Vertitcal
+            int r = row + i + rowDir;
+            int c = col + i + colDir;
+
+            if(r>=0 && r<Instance.n && c>=0 && c<Instance.m && boardCopy[r,c]==player)
             {
-                return false;
+                count++;
+            }
+            else
+            {
+                break;
             }
         }
-        if(same != Instance.r)
+        if(count!=Instance.r)
         {
             return false;
         }
         return true;
     }
+
+    //public bool winMove(int player)
+    //{
+    //    //checks if the player has r in a row, vertical, or diagonally
+    //    for (int i = 0; i < Instance.n; i++)
+    //    {
+    //        for (int j = 0; j <= Instance.m - Instance.r; j++)
+    //        {
+    //            if (checkHorizontal(i, j, player) == true)
+    //            {
+    //                //Debug.Log("Winner found horizontal "+ player);
+    //                return true;
+    //            }
+
+    //        }
+    //    }
+
+    //    //this function is being weird, check back on it at some point
+    //    for(int i = 0; i < Instance.m; i++)
+    //    {
+    //        for(int j = 0; j <=Instance.n - Instance.r; j++)
+    //        {
+    //            if (checkVertical(j, i, player) == true)
+    //            {
+    //                //Debug.Log("Winner found vertical "+ player);
+    //                return true;
+    //            }
+    //        }
+    //    }
+
+    //    for(int i = Instance.r - 1; i< Instance.n; i++)
+    //    {
+    //        for(int j = 0; j < Instance.m-Instance.r; j++)
+    //        {
+    //            if (checkDiagonalDown(i, j, player) == true)
+    //            {
+    //                //Debug.Log("Winner found diagonal down "+ player);
+    //                return true;
+    //            }
+    //        }
+    //    }
+
+    //    for(int i = 0; i<= Instance.n - Instance.r; i++)
+    //    {
+    //        for(int j = 0; j<= Instance.m - Instance.r;j++)
+    //        {
+    //            if (checkDiagonalUp(i, j, player) == true)
+    //            {
+    //                //Debug.Log("Winner found diagonal up "+ player);
+    //                return true;
+    //            }
+    //        }    
+    //    }
+
+    //    //Debug.Log("No winner found ");
+    //    return false;
+    //}
+
+    //bool checkHorizontal(int row, int col, int player)
+    //{
+    //    for(int i = 0; i<Instance.r;i++)
+    //    {
+    //        if (boardCopy[row,col+i] != player)
+    //        {
+    //            return false;
+    //        }
+    //    }
+    //    return true;
+    //}
+
+    //bool checkVertical(int row, int col, int player)
+    //{
+    //    int same = 0;
+    //    for (int i = 0; i < Instance.r; i++)
+    //    {
+    //        same++;
+    //       if (boardCopy[row+i, col] != player)
+    //        {
+    //            return false;
+    //        }
+    //    }
+    //    if(same != Instance.r)
+    //    {
+    //        return false;
+    //    }
+    //    return true;
+    //}
 
 
     bool checkDiagonalDown(int row, int col, int player)
