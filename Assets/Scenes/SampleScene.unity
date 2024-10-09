@@ -1383,7 +1383,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerControls: {fileID: -944628639613478452, guid: 88db0425c53328047b617b97eee53158, type: 3}
   pLook: Movement
-  camera: {fileID: 519420028}
+  camera: {fileID: 519420031}
 --- !u!1 &587070123
 GameObject:
   m_ObjectHideFlags: 0

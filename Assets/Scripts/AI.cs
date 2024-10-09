@@ -65,13 +65,19 @@ public class AI : MonoBehaviour
         for(int i = 0; i<Instance.m; i++)
         {
             Node boardCopy = new Node(i, Instance.boardState, true);
-            float testNum = miniMax(0, true, boardCopy, int.MinValue, int.MaxValue);
+            if(boardCopy.score>score)
+            {
+                score = boardCopy.score;
+                bestMove = i;
+            }
+
+            float testNum = miniMax(1, false, boardCopy, int.MinValue, int.MaxValue);
             if (testNum > score)
             {
                 score = testNum;
                 bestMove = i;
-                Debug.Log("Minmax board score: " + score+" at column "+i);
             }
+            Debug.Log("Minmax board score: " + score + " at column " + i);
         }
         return bestMove;
     }
@@ -80,13 +86,9 @@ public class AI : MonoBehaviour
 
     static float miniMax(int depth, bool isMax, Node board, float alpha, float beta)
     {
-        if (board.winMove(board.playerID))
+        if(board.winMove(board.playerID))
         {
-            return board.score;
-        }
-        if (board.winMove(board.aiID))
-        {
-            return board.score;
+            return -100000000000;
         }
 
         //depth will change depending on the win condition of the game. depth starts at 1
@@ -102,9 +104,14 @@ public class AI : MonoBehaviour
             for (int i = 0; i < Instance.m; i++)
             {
                 Node newNode = new Node(i, board.boardCopy, true);
-                if(board.validMove)
+                if (board.winMove(board.aiID))
+                {
+                    return 10000000/(1+depth);
+                }
+                if (board.validMove)
                 {
                     float eval = miniMax(depth + 1, false, newNode, alpha, beta);
+                    eval = eval / (1+depth);
                     maxEval = Mathf.Max(maxEval, eval);
                     alpha = Mathf.Max(alpha,eval);
                 }
@@ -122,9 +129,14 @@ public class AI : MonoBehaviour
             for (int i = 0; i < Instance.m; i++)
             {
                 Node newNode = new Node(i, board.boardCopy, false);
+                if (newNode.winMove(board.playerID))
+                {
+                    return -100000000000;
+                }
                 if (board.validMove)
                 {
                     float eval = miniMax(depth + 1, true, newNode, alpha, beta);
+                    eval = eval / (depth+1);
                     minEval = Mathf.Min(minEval, eval);
                     beta = Mathf.Min(beta, eval);
                     //prune branch   
@@ -157,8 +169,6 @@ public class Node
         this.boardCopy = boardCopy.Clone() as int[,];
         this.aiID = Opponent.aiPlayer.playerNumber;
 
-        score = 0;
-
         if(aiID == 1)
         {
             playerID = 2;
@@ -171,7 +181,7 @@ public class Node
         validMove = emulateBoardDrop(colInput, aiTurn);
         if(validMove == true)
         {
-            score = checkWinCon(this.boardCopy);
+            score = checkWinCon2(this.boardCopy);
         }
         else
         {
@@ -208,6 +218,92 @@ public class Node
         }
 
         return false;
+    }
+
+
+    //2nd heuristics because first one sucks 
+    public float checkWinCon2(int[,] board)
+    {
+        if (winMove(playerID))
+        {
+            return -100000000000;
+        }
+
+        int boardScore = 0;
+        //checks every single piece on the board, empty or not
+        for(int col = 0; col<Instance.m; col++)
+        {
+            for(int row = 0; row<Instance.n; row++)
+            {
+                for(int samePiece = 1; samePiece<=Instance.r; samePiece++)
+                {
+                    //checks for the empty pieces found within a row
+                    if (checkDirection(row, col, 0, 1, 0, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore -= samePiece;
+                    }
+                    if (checkDirection(row, col, 0, 0, 1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore -= samePiece;
+                    }
+                    if (checkDirection(row, col, 0, 1, 1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore -= samePiece;
+                    }
+                    if (checkDirection(row, col, 0, 1, -1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore -= samePiece;
+                    }
+                    //checks for the ai pieces found within a row
+                    if (checkDirection(row, col, aiID, 1, 0, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore += temp * samePiece ;
+                    }
+                    if(checkDirection(row, col, aiID, 0, 1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore += temp * samePiece ;
+                    }
+                    if (checkDirection(row, col, aiID, 1, 1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore += temp * samePiece;
+                    }
+                    if (checkDirection(row, col, aiID, 1, -1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore += temp * samePiece;
+                    }
+                    //checks the players 
+                    if (checkDirection(row, col, playerID, 1, 0, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore -= temp * samePiece;
+                    }
+                    if (checkDirection(row, col, playerID, 0, 1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore -= temp * samePiece;
+                    }
+                    if (checkDirection(row, col, playerID, 1, 1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore -= temp * samePiece;
+                    }
+                    if (checkDirection(row, col, playerID, 1, -1, samePiece))
+                    {
+                        int temp = samePiece + 1;
+                        boardScore -= temp * samePiece;
+                    }
+                }
+            }
+        }
+        return boardScore;
     }
 
     //heuristics, this function scores the move based on how many spaces can make connect r
@@ -358,7 +454,17 @@ public class Node
                         totalPoints -= (rowPoints * h);
                         if (rowPoints == Instance.r - 1)
                         {
-                            totalLosePotential+=2;
+                            switch (aiTurn)
+                            {
+                                case true:
+                                    totalLosePotential += 2;
+                                    totalWinPotential -= 2;
+                                    break;
+                                case false:
+                                    totalWinPotential += 2;
+                                    totalLosePotential -= 2;
+                                    break;
+                            }
                         }
                         if (rowPoints == Instance.r - 2)
                         {
@@ -379,7 +485,17 @@ public class Node
                         totalPoints -= (colPoints * h);
                         if (colPoints == Instance.r - 1)
                         {
-                            totalLosePotential+=2;
+                            switch (aiTurn)
+                            {
+                                case true:
+                                    totalLosePotential += 2;
+                                    totalWinPotential -= 2;
+                                    break;
+                                case false:
+                                    totalWinPotential += 2;
+                                    totalLosePotential -= 2;
+                                    break;
+                            }
 
                         }
                         if (colPoints == Instance.r - 2)
@@ -401,7 +517,17 @@ public class Node
                         totalPoints -= (diaUpPoints * h);
                         if (diaUpPoints == Instance.r - 1)
                         {
-                            totalLosePotential+=2;
+                            switch (aiTurn)
+                            {
+                                case true:
+                                    totalLosePotential += 2;
+                                    totalWinPotential -= 2;
+                                    break;
+                                case false:
+                                    totalWinPotential += 2;
+                                    totalLosePotential -= 2;
+                                    break;
+                            }
                         }
                         if(diaUpPoints == Instance.r -2)
                         {
@@ -422,7 +548,17 @@ public class Node
                         totalPoints -= (diaDownPoints * h);
                         if (diaDownPoints == Instance.r - 1)
                         {
-                            totalLosePotential+=2;
+                            switch (aiTurn)
+                            {
+                                case true:
+                                    totalLosePotential += 2;
+                                    totalWinPotential -= 2;
+                                    break;
+                                case false:
+                                    totalWinPotential += 2;
+                                    totalLosePotential -= 2;
+                                    break;
+                            }
                         }
                         if (diaDownPoints == Instance.r - 2)
                         {
@@ -473,18 +609,18 @@ public class Node
 
     public bool checkForR(int row, int col, int player)
     {
-        if(checkDirection(row,col,player,1,0) == true || checkDirection(row, col, player, 0, 1) == true 
-            || checkDirection(row, col, player, 1, 1) == true || checkDirection(row, col, player, 1, -1) == true)
+        if(checkDirection(row,col,player,1,0, Instance.r) == true || checkDirection(row, col, player, 0, 1, Instance.r) == true 
+            || checkDirection(row, col, player, 1, 1, Instance.r) == true || checkDirection(row, col, player, 1, -1, Instance.r) == true)
         {
             return true;
         }
         return false;
     }
 
-    public bool checkDirection(int row, int col, int player, int rowDir, int colDir)
+    public bool checkDirection(int row, int col, int player, int rowDir, int colDir, int winNum)
     {
         int count = 0;
-        for(int i = 0; i<Instance.r; i++)
+        for(int i = 0; i<winNum; i++)
         {
             //gives the direction, at rowDir = 0 -> horizontal, at colDir = 0 ->Vertitcal
             int r = row + i + rowDir;
@@ -493,13 +629,14 @@ public class Node
             if(r>=0 && r<Instance.n && c>=0 && c<Instance.m && boardCopy[r,c]==player)
             {
                 count++;
+                
             }
             else
             {
                 break;
             }
         }
-        if(count!=Instance.r)
+        if(count!=winNum)
         {
             return false;
         }

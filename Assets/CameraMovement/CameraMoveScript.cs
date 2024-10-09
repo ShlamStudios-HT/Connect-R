@@ -8,11 +8,15 @@ public class CameraMoveScript : MonoBehaviour
     [SerializeField] public InputActionAsset playerControls;
     [SerializeField] private string pLook = "Movement";
 
-    public GameObject camera;
+    public Camera camera;
 
     private InputAction moveAction;
 
+
     public Vector2 moveInput { get; private set; }
+    float minFov = 4f;
+    float maxFov = 90f;
+    float sensitivity = 10f;
 
     // Start is called before the first frame update
     void Awake()
@@ -30,11 +34,15 @@ public class CameraMoveScript : MonoBehaviour
     void Update()
     {
         lookFunction();
+        float fov = camera.orthographicSize;
+        fov += Input.GetAxis("Mouse ScrollWheel") * sensitivity;
+        fov = Mathf.Clamp(fov, minFov, maxFov);
+        camera.orthographicSize = fov;
     }
 
     void lookFunction()
     {
-        float speed = 0.2f;
+        float speed = 0.1f;
         if(moveInput.x != 0)
         {
             camera.transform.position = new Vector3(camera.transform.position.x + moveInput.x * speed , camera.transform.position.y , camera.transform.position.z);
