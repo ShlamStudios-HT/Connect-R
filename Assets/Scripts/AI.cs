@@ -64,6 +64,7 @@ public class AI : MonoBehaviour
         float score = int.MinValue;
         for(int i = 0; i<Instance.m; i++)
         {
+            //needs to evaluate the first move because of the way my node class works
             Node boardCopy = new Node(i, Instance.boardState, true);
             if(boardCopy.score>score)
             {
@@ -104,11 +105,13 @@ public class AI : MonoBehaviour
             for (int i = 0; i < Instance.m; i++)
             {
                 Node newNode = new Node(i, board.boardCopy, true);
-                if (board.winMove(board.aiID))
+
+                if (newNode.winMove(board.aiID))
                 {
-                    return 10000000/(1+depth);
+                    return 100000000000/(1+depth);
                 }
-                if (board.validMove)
+
+                if (newNode.validMove)
                 {
                     float eval = miniMax(depth + 1, false, newNode, alpha, beta);
                     eval = eval / (1+depth);
@@ -131,9 +134,9 @@ public class AI : MonoBehaviour
                 Node newNode = new Node(i, board.boardCopy, false);
                 if (newNode.winMove(board.playerID))
                 {
-                    return -100000000000;
+                    return -(100000000000/depth);
                 }
-                if (board.validMove)
+                if (newNode.validMove)
                 {
                     float eval = miniMax(depth + 1, true, newNode, alpha, beta);
                     eval = eval / (depth+1);
