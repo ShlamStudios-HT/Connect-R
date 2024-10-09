@@ -66,14 +66,19 @@ public class AI : MonoBehaviour
         {
             //needs to evaluate the first move because of the way my node class works
             Node boardCopy = new Node(i, Instance.boardState, true);
-            if(boardCopy.score>score)
+            if(boardCopy.winMove(aiPlayer.playerNumber))
+            {
+                bestMove = i;
+                score = 100000000000000000000f;
+            }
+            if (boardCopy.score > (score))
             {
                 score = boardCopy.score;
                 bestMove = i;
             }
 
             float testNum = miniMax(1, false, boardCopy, int.MinValue, int.MaxValue);
-            if (testNum > score)
+            if (testNum > (score))
             {
                 score = testNum;
                 bestMove = i;
@@ -89,7 +94,13 @@ public class AI : MonoBehaviour
     {
         if(board.winMove(board.playerID))
         {
-            return -100000000000;
+            float temp = (100000000000 / (depth));
+            return temp;
+        }
+        if (board.winMove(board.aiID))
+        {
+            float temp = (100000000000 / (depth));
+            return temp;
         }
 
         //depth will change depending on the win condition of the game. depth starts at 1
@@ -108,7 +119,8 @@ public class AI : MonoBehaviour
 
                 if (newNode.winMove(board.aiID))
                 {
-                    return 100000000000/(1+depth);
+                    float temp = 100000000000 / (1+depth);
+                    return temp ;
                 }
 
                 if (newNode.validMove)
@@ -134,7 +146,8 @@ public class AI : MonoBehaviour
                 Node newNode = new Node(i, board.boardCopy, false);
                 if (newNode.winMove(board.playerID))
                 {
-                    return -(100000000000/depth);
+                    float temp = (100000000000 / (1+depth));
+                    return temp;
                 }
                 if (newNode.validMove)
                 {
@@ -227,18 +240,63 @@ public class Node
     //2nd heuristics because first one sucks 
     public float checkWinCon2(int[,] board)
     {
-        if (winMove(playerID))
-        {
-            return -100000000000;
-        }
-
+        //if(winMove(aiID))
+        //{
+        //    return 100000000000;
+        //}
+        //if(winMove(playerID))
+        //{
+        //    return -100000000000;
+        //}
         int boardScore = 0;
         //checks every single piece on the board, empty or not
         for(int col = 0; col<Instance.m; col++)
         {
             for(int row = 0; row<Instance.n; row++)
             {
-                for(int samePiece = 1; samePiece<=Instance.r; samePiece++)
+                //checks for the ai pieces found within a row
+                if (checkDirection(row, col, aiID, 1, 0, Instance.r-1))
+                {
+                    int temp = Instance.r +1;
+                    boardScore -= temp;
+                }
+                if (checkDirection(row, col, aiID, 0, 1, Instance.r - 1))
+                {
+                    int temp = Instance.r+1;
+                    boardScore -= temp;
+                }
+                if (checkDirection(row, col, aiID, 1, 1, Instance.r - 1))
+                {
+                    int temp = Instance.r +1;
+                    boardScore -= temp;
+                }
+                if (checkDirection(row, col, aiID, 1, -1, Instance.r - 1))
+                {
+                    int temp = Instance.r +1;
+                    boardScore -= temp;
+                }
+                //checks for the ai pieces found within a row
+                if (checkDirection(row, col, playerID, 1, 0, Instance.r - 1))
+                {
+                    int temp = Instance.r-1;
+                    boardScore += temp;
+                }
+                if (checkDirection(row, col, playerID, 0, 1, Instance.r - 1))
+                {
+                    int temp = Instance.r-1;
+                    boardScore += temp;
+                }
+                if (checkDirection(row, col, playerID, 1, 1, Instance.r - 1))
+                {
+                    int temp = Instance.r -1;
+                    boardScore += temp;
+                }
+                if (checkDirection(row, col, playerID, 1, -1, Instance.r - 1))
+                {
+                    int temp = Instance.r-1;
+                    boardScore += temp;
+                }
+                for (int samePiece = 1; samePiece<Instance.r; samePiece++)
                 {
                     //checks for the empty pieces found within a row
                     if (checkDirection(row, col, 0, 1, 0, samePiece))
@@ -312,14 +370,7 @@ public class Node
     //heuristics, this function scores the move based on how many spaces can make connect r
     public float checkWinCon(int[,] board)
     {
-        if (winMove(playerID))
-        {
-            return (-100000000000);
-        }
-        if (winMove(aiID))
-        {
-            return 100000000000;
-        }
+        
         
         //the potential score keeps track of how many r-1 in a row there is. This means that there is a higher potential of winning if they have more of these, so the board will be higher scored
         int totalWinPotential = 0;
