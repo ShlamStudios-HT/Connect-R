@@ -134,7 +134,7 @@ public class AI : MonoBehaviour
                 Node newNode = new Node(i, board.boardCopy, false);
                 if (newNode.winMove(board.playerID))
                 {
-                    return -(100000000000/depth);
+                    return (100000000000/depth);
                 }
                 if (newNode.validMove)
                 {
@@ -238,7 +238,49 @@ public class Node
         {
             for(int row = 0; row<Instance.n; row++)
             {
-                for(int samePiece = 1; samePiece<=Instance.r; samePiece++)
+                //checks for the ai pieces found within a row
+                if (checkDirection(row, col, aiID, 1, 0, Instance.r - 1))
+                {
+                    int temp = Instance.r-1;
+                    boardScore -= temp;
+                }
+                if (checkDirection(row, col, aiID, 0, 1, Instance.r - 1))
+                {
+                    int temp = Instance.r-1;
+                    boardScore -= temp;
+                }
+                if (checkDirection(row, col, aiID, 1, 1, Instance.r - 1))
+                {
+                    int temp = Instance.r-1;
+                    boardScore -= temp;
+                }
+                if (checkDirection(row, col, aiID, 1, -1, Instance.r - 1))
+                {
+                    int temp = Instance.r-1;
+                    boardScore -= temp;
+                }
+                //checks for the ai pieces found within a row
+                if (checkDirection(row, col, playerID, 1, 0, Instance.r - 1))
+                {
+                    int temp = Instance.r;
+                    boardScore += temp;
+                }
+                if (checkDirection(row, col, playerID, 0, 1, Instance.r - 1))
+                {
+                    int temp = Instance.r;
+                    boardScore += temp;
+                }
+                if (checkDirection(row, col, playerID, 1, 1, Instance.r - 1))
+                {
+                    int temp = Instance.r;
+                    boardScore += temp;
+                }
+                if (checkDirection(row, col, playerID, 1, -1, Instance.r - 1))
+                {
+                    int temp = Instance.r;
+                    boardScore += temp;
+                }
+                for (int samePiece = 1; samePiece<=Instance.r; samePiece++)
                 {
                     //checks for the empty pieces found within a row
                     if (checkDirection(row, col, 0, 1, 0, samePiece))
