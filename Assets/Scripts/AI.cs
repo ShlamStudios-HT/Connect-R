@@ -66,11 +66,11 @@ public class AI : MonoBehaviour
         {
             //needs to evaluate the first move because of the way my node class works
             Node boardCopy = new Node(i, Instance.boardState, true);
-            //if(boardCopy.winMove(aiPlayer.playerNumber))
-            //{
-            //    bestMove = i;
-            //    score = 1000000000000000000f;
-            //}
+            if(boardCopy.winMove(aiPlayer.playerNumber))
+            {
+                bestMove = i;
+                score = 100000000000000000000f;
+            }
             if (boardCopy.score > (score))
             {
                 score = boardCopy.score;
@@ -94,12 +94,12 @@ public class AI : MonoBehaviour
     {
         if(board.winMove(board.playerID))
         {
-            float temp = (-100000000000);
+            float temp = (100000000000 / (depth));
             return temp;
         }
         if (board.winMove(board.aiID))
         {
-            float temp = (100000000000);
+            float temp = (100000000000 / (depth));
             return temp;
         }
 
@@ -126,7 +126,7 @@ public class AI : MonoBehaviour
                 if (newNode.validMove)
                 {
                     float eval = miniMax(depth + 1, false, newNode, alpha, beta);
-                    eval = eval / (2+depth);
+                    eval = eval / (1+depth);
                     maxEval = Mathf.Max(maxEval, eval);
                     alpha = Mathf.Max(alpha,eval);
                 }
@@ -152,7 +152,7 @@ public class AI : MonoBehaviour
                 if (newNode.validMove)
                 {
                     float eval = miniMax(depth + 1, true, newNode, alpha, beta);
-                    eval = eval / (depth+2);
+                    eval = eval / (depth+1);
                     minEval = Mathf.Min(minEval, eval);
                     beta = Mathf.Min(beta, eval);
                     //prune branch   
@@ -184,7 +184,7 @@ public class Node
         this.colInput = colInput;
         this.boardCopy = boardCopy.Clone() as int[,];
         this.aiID = Opponent.aiPlayer.playerNumber;
-        
+
         if(aiID == 1)
         {
             playerID = 2;
@@ -223,7 +223,6 @@ public class Node
         {
             if (boardCopy[j, col] == 0)
             {
-                
                 boardCopy[j, col] = moveID;
                 return true; //returns true if the move was possible
             }
@@ -249,8 +248,7 @@ public class Node
         //{
         //    return -100000000000;
         //}
-        float boardScore = 0;
-        
+        int boardScore = 0;
         //checks every single piece on the board, empty or not
         for(int col = 0; col<Instance.m; col++)
         {
@@ -298,7 +296,7 @@ public class Node
                     int temp = Instance.r-1;
                     boardScore += temp;
                 }
-                for (int samePiece = 1; samePiece<=Instance.r; samePiece++)
+                for (int samePiece = 1; samePiece<Instance.r; samePiece++)
                 {
                     //checks for the empty pieces found within a row
                     if (checkDirection(row, col, 0, 1, 0, samePiece))
